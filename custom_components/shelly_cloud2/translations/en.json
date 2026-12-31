@@ -9,6 +9,14 @@
           "auth_key": "Authorization cloud key",
           "device_ids": "Device IDs (comma or newline separated)"
         }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Shelly Cloud 2",
+        "description": "Shelly Cloud rejected the stored authorization key. Enter a new one.",
+        "data": {
+          "server": "Server host (e.g. shelly-xx-eu.shelly.cloud)",
+          "auth_key": "Authorization cloud key"
+        }
       }
     },
     "error": {
@@ -17,6 +25,9 @@
       "no_devices": "Please enter at least one device ID.",
       "cannot_connect": "Cannot connect to Shelly Cloud server.",
       "unknown": "Unexpected error."
+    },
+    "abort": {
+      "reauth_successful": "Reauthentication was successful."
     }
   }
 }

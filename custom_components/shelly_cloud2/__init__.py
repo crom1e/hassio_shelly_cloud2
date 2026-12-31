@@ -10,6 +10,7 @@ from typing import Any, Dict, List
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
@@ -35,6 +36,7 @@ class ShellyCloud2Hub(DataUpdateCoordinator[Dict[str, Any]]):
     def __init__(
         self,
         hass: HomeAssistant,
+        entry: ConfigEntry,
         server: str,
         auth_key: str,
         device_ids: List[str],
@@ -55,6 +57,7 @@ class ShellyCloud2Hub(DataUpdateCoordinator[Dict[str, Any]]):
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=entry,
             name=f"Shelly Cloud 2 ({self._base_url})",
             update_interval=timedelta(seconds=DEFAULT_SCAN_INTERVAL),
         )
@@ -86,13 +89,15 @@ class ShellyCloud2Hub(DataUpdateCoordinator[Dict[str, Any]]):
                 async with self._session.post(
                     url, params=params, json=body, timeout=15
                 ) as resp:
+                    if resp.status == 401:
+                        raise ConfigEntryAuthFailed("Shelly Cloud rejected the auth key")
                     if resp.status != 200:
                         text = await resp.text()
                         raise UpdateFailed(
                             f"Error {resp.status} fetching devices state: {text}"
                         )
                     data = await resp.json()
-            except asyncio.CancelledError:
+            except (asyncio.CancelledError, ConfigEntryAuthFailed):
                 raise
             except Exception as exc:
                 raise UpdateFailed(f"Error fetching devices state: {exc}") from exc
@@ -167,6 +172,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     hub = ShellyCloud2Hub(
         hass=hass,
+        entry=entry,
         server=server,
         auth_key=auth_key,
         device_ids=device_ids,
