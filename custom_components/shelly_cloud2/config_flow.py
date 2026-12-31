@@ -91,15 +91,11 @@ class ShellyCloud2ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(config_entry: config_entries.ConfigEntry):
         """Return the options flow handler."""
-        return ShellyCloud2OptionsFlow(config_entry)
+        return ShellyCloud2OptionsFlow()
 
 
 class ShellyCloud2OptionsFlow(config_entries.OptionsFlow):
     """Handle Shelly Cloud 2 options."""
-
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        """Initialize ShellyCloud2OptionsFlow."""
-        self.config_entry = config_entry
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None):
         """Manage the options for device IDs."""
